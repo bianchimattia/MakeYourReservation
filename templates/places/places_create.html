@@ -1,0 +1,55 @@
+<!--places_create.html-->
+{% extends "base.html" %}
+
+{% block content %}
+<!--<h1 class="page-title">Crea luogo</h1>-->
+
+<div class="form">
+    <div class="formbg">
+      <div class="formbg-inner">
+        <span class="title">Crea un nuovo luogo</span>
+
+        <form method="POST" action="create">
+          <div class="field">
+            <label>Nome</label>
+            <input type="text" name="name" placeholder="Nome del luogo">
+          </div>
+
+          <div class="field">
+            <label>Description</label>
+            <input type="text" name="description" placeholder="Descrizione del luogo">
+          </div>
+
+          <div class="field">
+            <label>Copertina</label>
+            <input type="file" name="cover_image">
+          </div>
+
+          <div class="field">
+            <label>Location</label>
+            <input type="text" name="location" placeholder="Location del luogo">
+          </div>
+
+          <div class="field">
+            <label>Immagini</label>
+            <input type="file" name="images" multiple accept="image/*">
+          </div>
+
+          <div class="field">
+            <input type="submit" class="btn btn-primary" value="Crea">
+          </div>
+          {% with messages = get_flashed_messages() %}
+            {% if messages %}
+              <div class="alert alert-danger" role="alert">
+                {% for message in messages %}
+                  <p style="color: red;">{{ message }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+        </form>
+      </div>
+    </div>
+  </div
+
+{% endblock %}

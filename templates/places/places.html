@@ -1,0 +1,38 @@
+<!--places.html-->
+{% extends "base.html" %}
+
+{% block content %}
+<!--<h1 class="page-title">Luoghi disponibili</h1>-->
+
+<div class="places-grid">
+
+    <div class="place-card">
+        <div class="place-image">
+            <img src="{{ url_for('static', filename='img/room1.jpg') }}" alt="Sala Conferenze">
+        </div>
+        <div class="place-info">
+            <h3>Campo da calcio</h3>
+        </div>
+    </div>
+
+    <div class="place-card">
+        <div class="place-image">
+            <img src="{{ url_for('static', filename='img/room2.jpeg') }}" alt="Campo da Tennis">
+        </div>
+        <div class="place-info">
+            <h3>Sala concerti</h3>
+        </div>
+    </div>
+
+    <div class="place-card">
+        <div class="place-image">
+            <img src="{{ url_for('static', filename='img/room3.jpg') }}" alt="Campo da Tennis">
+        </div>
+        <div class="place-info">
+            <h3>Campo da Tennis</h3>
+        </div>
+    </div>
+
+
+</div>
+{% endblock %}
