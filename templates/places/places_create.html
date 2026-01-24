@@ -9,30 +9,37 @@
       <div class="formbg-inner">
         <span class="title">Crea un nuovo luogo</span>
 
-        <form method="POST" action="create">
+        <form method="POST" action="{{ url_for('places.create_place') }}" enctype="multipart/form-data">
+
           <div class="field">
-            <label>Nome</label>
-            <input type="text" name="name" placeholder="Nome del luogo">
+            <label for="name">Nome luogo</label>
+            <input id="name" name="name" type="text" required maxlength="100">
           </div>
 
           <div class="field">
-            <label>Description</label>
-            <input type="text" name="description" placeholder="Descrizione del luogo">
+            <label for="description">Descrizione</label>
+            <textarea id="description" name="description" required maxlength="200" rows="4"></textarea>
           </div>
 
           <div class="field">
-            <label>Copertina</label>
-            <input type="file" name="cover_image">
+            <label for="location">Indirizzo / posizione</label>
+            <input id="location" name="location" type="text" required maxlength="200">
           </div>
 
           <div class="field">
-            <label>Location</label>
-            <input type="text" name="location" placeholder="Location del luogo">
+            <label for="images">Immagini (opzionale)</label>
+            <input id="images" name="images" type="file" multiple accept="image/png,image/jpeg,image/webp">
+            <small>Formati: jpg, jpeg, png, webp</small>
           </div>
 
           <div class="field">
-            <label>Immagini</label>
-            <input type="file" name="images" multiple accept="image/*">
+            <label>Immagine di copertina</label>
+            <select name="cover_index" required>
+                <option value="0">Prima immagine</option>
+                <option value="1">Seconda immagine</option>
+                <option value="2">Terza immagine</option>
+                <option value="3">Quarta immagine</option>
+            </select>
           </div>
 
           <div class="field">
@@ -50,6 +57,6 @@
         </form>
       </div>
     </div>
-  </div
+  </div>
 
 {% endblock %}

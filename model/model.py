@@ -66,6 +66,15 @@ class Place(db.Model):
     owner_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     created_at = db.Column(db.DateTime, nullable=False, default=db.func.current_timestamp())
 
+    images = db.relationship( "PlaceImage", backref="place", cascade="all, delete-orphan", order_by="PlaceImage.sort_order.asc()")
+
+    @property
+    def cover(self):
+        for img in self.images:
+            if img.is_cover:
+                return img
+        return self.images[0] if self.images else None
+
     def __repr__(self):
         return f'<Place {self.name} located at {self.location}>'
     
@@ -83,8 +92,6 @@ class PlaceImage(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, default=db.func.current_timestamp())
 
 def init_db():  
-
-    db.create_all()
 
     # Verifica se i ruoli esistono già
     if not db.session.execute(db.select(Role).filter_by(name='admin')).scalars().first():
