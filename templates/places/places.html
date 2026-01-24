@@ -6,26 +6,22 @@
 
     {% for place in places %}
     <div class="place-card">
-
         <div class="place-image">
             {% if place.cover %}
-                <img src="{{ url_for(
-                    'places.place_media',
-                    place_id=place.id,
-                    filename=place.cover.filename
-                ) }}"
-                alt="{{ place.name }}">
+            <img src="{{ url_for('places.place_media', place_id=place.id, filename=place.cover.filename) }}" alt="{{ place.name }}">
             {% else %}
-                <div class="image-placeholder">
-                    Nessuna immagine
-                </div>
+            <div class="image-placeholder">Nessuna immagine</div>
             {% endif %}
         </div>
 
         <div class="place-info">
             <h3>{{ place.name }}</h3>
-        </div>
 
+            <a class="btn-book"
+            href="{{ url_for('bookings.new_booking', place_id=place.id) }}">
+            Prenota
+            </a>
+        </div>
     </div>
     {% endfor %}
 

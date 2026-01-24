@@ -1,3 +1,29 @@
+.btn-book{
+  display:inline-block;
+  margin-top:10px;
+  padding:10px 14px;
+  border-radius:10px;
+  text-decoration:none;
+  background:#111;
+  color:#fff;
+}
+
+.btn-cancel{
+  padding:8px 12px;
+  border-radius:10px;
+  border:0;
+  cursor:pointer;
+  background:#c0392b;
+  color:#fff;
+}
+
+
+.gallery { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px; }
+.gallery-img { width:180px; height:120px; object-fit:cover; border-radius:10px; }
+.booking-form { display:grid; gap:8px; max-width:300px; }
+
+
+
 .page-title {
     margin-bottom: 20px;
 }

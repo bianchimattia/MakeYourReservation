@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Prenota: {{ place.name }}</h2>
+
+<div class="gallery">
+  {% for img in place.images %}
+    <img class="gallery-img"
+         src="{{ url_for('places.place_media', place_id=place.id, filename=img.filename) }}"
+         alt="">
+  {% endfor %}
+</div>
+
+<form method="post" class="booking-form">
+  <label>Data</label>
+  <input id="date" type="date" name="date" required>
+
+  <label>Inizio</label>
+  <input type="time" name="start" required>
+
+  <label>Fine</label>
+  <input type="time" name="end" required>
+
+  <button type="submit">Conferma prenotazione</button>
+</form>
+
+<hr>
+
+<h3>Occupato in questa data</h3>
+<div id="busyBox">Seleziona una data per vedere gli orari occupati.</div>
+
+<script>
+  const placeId = {{ place.id | tojson }};
+  const busyUrl = {{ url_for('bookings.busy', place_id=place.id) | tojson }};
+
+  const dateInput = document.getElementById("date");
+  const busyBox = document.getElementById("busyBox");
+
+  async function loadBusy(dateStr) {
+    busyBox.textContent = "Caricamento...";
+
+    try {
+      const res = await fetch(busyUrl + "?date=" + encodeURIComponent(dateStr));
+      if (!res.ok) {
+        busyBox.textContent = "Errore nel caricamento disponibilità.";
+        return;
+      }
+
+      const data = await res.json();
+
+      if (!Array.isArray(data) || data.length === 0) {
+        busyBox.textContent = "Nessuna prenotazione: libero tutto il giorno ✅";
+        return;
+      }
+
+      const ul = document.createElement("ul");
+      data.forEach(function (b) {
+        const li = document.createElement("li");
+        li.textContent = b.start + " - " + b.end;
+        ul.appendChild(li);
+      });
+
+      busyBox.innerHTML = "";
+      busyBox.appendChild(ul);
+
+    } catch (e) {
+      busyBox.textContent = "Errore di rete.";
+    }
+  }
+
+  dateInput.addEventListener("change", function () {
+    if (dateInput.value) loadBusy(dateInput.value);
+  });
+
+  const today = new Date().toISOString().slice(0, 10);
+  dateInput.value = today;
+  loadBusy(today);
+</script>
+
+
+{% endblock %}

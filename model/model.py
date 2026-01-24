@@ -25,6 +25,8 @@ class User(db.Model, UserMixin):
 
     # Relazione many-to-many tra User e Role
     roles = db.relationship('Role', secondary=user_roles, backref=db.backref('users', lazy='dynamic'))
+    bookings = db.relationship("Booking", backref="user", cascade="all, delete-orphan")
+
 
     add_ts = db.Column(db.DateTime, nullable=False, default=db.func.current_timestamp())
 
@@ -67,6 +69,7 @@ class Place(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, default=db.func.current_timestamp())
 
     images = db.relationship( "PlaceImage", backref="place", cascade="all, delete-orphan", order_by="PlaceImage.sort_order.asc()")
+    bookings = db.relationship("Booking", backref="place", cascade="all, delete-orphan")
 
     @property
     def cover(self):
@@ -78,7 +81,6 @@ class Place(db.Model):
     def __repr__(self):
         return f'<Place {self.name} located at {self.location}>'
     
-
 class PlaceImage(db.Model):
     __tablename__ = "place_images"
 
@@ -90,6 +92,20 @@ class PlaceImage(db.Model):
     sort_order = db.Column(db.Integer, default=0, nullable=False)
 
     created_at = db.Column(db.DateTime, nullable=False, default=db.func.current_timestamp())
+
+class Booking(db.Model):
+    __tablename__ = "bookings"
+
+    id = db.Column(db.Integer, primary_key=True)
+    place_id = db.Column(db.Integer, db.ForeignKey("places.id"), nullable=False)
+    user_id  = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+
+    start_at = db.Column(db.DateTime, nullable=False)
+    end_at   = db.Column(db.DateTime, nullable=False)
+
+    created_at = db.Column(db.DateTime, nullable=False, default=db.func.current_timestamp())
+
+
 
 def init_db():  
 

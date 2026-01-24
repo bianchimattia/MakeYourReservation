@@ -14,9 +14,11 @@ app.config['SECRET_KEY'] = '12345'
 
 from blueprints.auth import login_manager, app as auth_blueprint
 from blueprints.places import app as places_blueprint
+from blueprints.bookings import bookings as bookings_blueprint
 
 app.register_blueprint(auth_blueprint, url_prefix='/auth')
 app.register_blueprint(places_blueprint, url_prefix='/places')
+app.register_blueprint(bookings_blueprint, url_prefix="/bookings")
 
 
 db.init_app(app)

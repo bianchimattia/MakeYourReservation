@@ -1,7 +1,7 @@
 # blueprints/auth.py
 from flask_login import LoginManager, login_required, login_user, logout_user, current_user
 from flask import Blueprint, render_template, redirect, url_for, request, flash, abort
-from model.model import User,Role
+from model.model import Booking, Place, User,Role
 from model.connection import db
 from functools import wraps
 from utils.roles import user_has_role
@@ -71,6 +71,14 @@ def signup_post():
     db.session.commit()
 
     return redirect(url_for('auth.login'))
+
+
+@app.route("/profile")
+@login_required
+def profile():
+    my_bookings = Booking.query.filter_by(user_id=current_user.id).order_by(Booking.start_at.desc()).all()
+    my_places = Place.query.filter_by(owner_id=current_user.id).order_by(Place.created_at.desc()).all()
+    return render_template("profile.html", bookings=my_bookings, places=my_places)
 
 
 @login_manager.user_loader
