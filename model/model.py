@@ -105,8 +105,6 @@ class Booking(db.Model):
 
     created_at = db.Column(db.DateTime, nullable=False, default=db.func.current_timestamp())
 
-
-
 def init_db():  
 
     # Verifica se i ruoli esistono già
@@ -122,8 +120,8 @@ def init_db():
 
     # Verifica se l'utente admin esiste già
     if not db.session.execute(db.select(User).filter_by(username='admin')).scalars().first():
-        admin_user = User(username=os.getenv("PORTAL_ADMIN_USERNAME"), email="admin@example.com")
-        admin_user.set_password(os.getenv("PORTAL_ADMIN_PASSWORD", "Admin$00"))
+        admin_user = User(username=os.getenv("DEFAULT_USER_EMAIL"), email="admin@example.com")
+        admin_user.set_password(os.getenv("DEFAULT_USER_PASSWORD", "Admin$00"))
 
         # Aggiunge il ruolo 'admin' all'utente
         admin_role = db.session.execute(db.select(Role).filter_by(name='admin')).scalars().first()

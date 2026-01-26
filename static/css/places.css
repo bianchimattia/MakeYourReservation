@@ -17,6 +17,10 @@
   color:#fff;
 }
 
+.container {
+    padding-left: 20px;
+}
+
 
 .gallery { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px; }
 .gallery-img { width:180px; height:120px; object-fit:cover; border-radius:10px; }
@@ -65,13 +69,15 @@
 }
 
 /* METÀ TESTO */
-.place-info {
-    height: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #fafafa;
+.place-info{
+  height: 50%;
+  display: flex;
+  flex-direction: column;  
+  justify-content: center;
+  align-items: center;
+  gap: 10px;               
 }
+
 
 .place-info h3 {
     margin: 0;

@@ -11,7 +11,7 @@ from utils.roles import user_has_role
 
 app = Blueprint('places', __name__)
 
-
+# lista dei luoghi
 @app.route('/all')
 @login_required
 @user_has_role("admin", "user")
@@ -20,32 +20,33 @@ def get_places():
     return render_template('places/places.html', places=places_list)
 
 
-# gestione form creazione nuovo luogo
+# gestione form creazione nuovo luogo - aiuto con chatgpt
 @app.route("/create", methods=["GET", "POST"])
 @login_required
 def create_place():
+    #se GET mostra il form
     if request.method == "GET":
         return render_template("places/places_create.html")
 
+    # POST:
     name = request.form.get("name", "").strip()
     description = request.form.get("description", "").strip()
     location = request.form.get("location", "").strip()
 
+    # cover_index è il numero che indica l'immagine di copertina
     try:
         cover_index = int(request.form.get("cover_index", 0))
     except ValueError:
         cover_index = 0
 
-    place = Place(
-        name=name,
-        description=description,
-        location=location,
-        owner_id=current_user.id
-    )
+    # crea il luogo
+    place = Place(name=name,description=description,location=location,owner_id=current_user.id)
     db.session.add(place)
     db.session.flush()
 
+    # gestione upload immagini
     files = request.files.getlist("images")
+    # creare directory upload/places che contiene le immagini dei luoghi
     upload_dir = os.path.join(
         current_app.instance_path,
         "uploads", "places", str(place.id)
@@ -54,26 +55,26 @@ def create_place():
 
     saved = []
     try:
+        # ottiene le immagini salvate nella cartelle uploads/places/<place_id>
         for idx, f in enumerate(files):
             if not f or f.filename == "":
                 continue
 
+            # estrae l'estensione del file (jpg, png, ecc.)
             ext = f.filename.rsplit(".", 1)[1].lower()
+            # genera un nome file unico per evitare conflitti
             filename = f"{uuid.uuid4().hex}.{ext}"
             path = os.path.join(upload_dir, filename)
 
+            # salva il file su disco
             f.save(path)
             saved.append(path)
 
-            img = PlaceImage(
-                place_id=place.id,
-                filename=filename,
-                is_cover=(idx == cover_index),
-                sort_order=idx
-            )
+            # crea il record PlaceImage nel database
+            img = PlaceImage(place_id=place.id,filename=filename,is_cover=(idx == cover_index),sort_order=idx)
             db.session.add(img)
 
-        # fallback: se cover_index fuori range → prima immagine
+        # se nessun immagine è cover, la prima lo diventa
         if not any(img.is_cover for img in place.images) and place.images:
             place.images[0].is_cover = True
 
@@ -82,6 +83,7 @@ def create_place():
 
     except Exception as e:
         db.session.rollback()
+        # rimuove i file salvati in caso di errore
         for p in saved:
             try:
                 os.remove(p)
@@ -89,7 +91,10 @@ def create_place():
                 pass
         raise
 
+# restituisce le immagini di un luogo
 @app.route("/media/<int:place_id>/<path:filename>")
 def place_media(place_id, filename):
+    # costruisce il percorso della cartella che contiene le immagini del luogo (es: instace/uploads/places/1)
     folder = os.path.join(current_app.instance_path, "uploads", "places", str(place_id))
+    # ritorna il file richeiesto al browser
     return send_from_directory(folder, filename)

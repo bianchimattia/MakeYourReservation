@@ -31,9 +31,8 @@ def login_post():
         return redirect(url_for('auth.login'))
 
     login_user(user, remember=remember)
-    return redirect(url_for('places.get_places'))
+    return redirect(url_for('auth.profile'))
  
-
 # route per eseguire il logout dell'utente autenticato
 @app.route('/logout')
 @login_required
@@ -72,7 +71,7 @@ def signup_post():
 
     return redirect(url_for('auth.login'))
 
-
+# profilo personale dell'utente
 @app.route("/profile")
 @login_required
 def profile():

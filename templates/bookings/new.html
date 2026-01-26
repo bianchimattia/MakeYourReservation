@@ -1,13 +1,14 @@
+<!--templates/bookings/new.html-->
 {% extends "base.html" %}
 {% block content %}
 
 <h2>Prenota: {{ place.name }}</h2>
+<p>Indirizzo: {{ place.location }}</p>
 
 <div class="gallery">
   {% for img in place.images %}
     <img class="gallery-img"
-         src="{{ url_for('places.place_media', place_id=place.id, filename=img.filename) }}"
-         alt="">
+         src="{{ url_for('places.place_media', place_id=place.id, filename=img.filename) }}" alt="">
   {% endfor %}
 </div>
 
@@ -16,25 +17,73 @@
   <input id="date" type="date" name="date" required>
 
   <label>Inizio</label>
-  <input type="time" name="start" required>
+  <input id="start" type="time" name="start" required>
 
   <label>Fine</label>
-  <input type="time" name="end" required>
+  <input id="end" type="time" name="end" required>
 
   <button type="submit">Conferma prenotazione</button>
 </form>
 
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="alert alert-danger" role="alert">
+        {% for message in messages %}
+          <p style="color: red;">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+{% endwith %}
+
 <hr>
 
-<h3>Occupato in questa data</h3>
+<h3>Date e orari prenotati:</h3>
 <div id="busyBox">Seleziona una data per vedere gli orari occupati.</div>
 
 <script>
-  const placeId = {{ place.id | tojson }};
   const busyUrl = {{ url_for('bookings.busy', place_id=place.id) | tojson }};
 
   const dateInput = document.getElementById("date");
+  const startInput = document.getElementById("start"); // assicurati che l'input time start abbia id="start"
+  const endInput = document.getElementById("end");     // assicurati che l'input time end abbia id="end"
   const busyBox = document.getElementById("busyBox");
+
+  function formatItDate(isoDate) { // "YYYY-MM-DD" -> "DD/MM/YYYY"
+    const parts = isoDate.split("-");
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : isoDate;
+  }
+
+  function todayIso() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function nowTimeHHMM() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    return `${hh}:${mm}`;
+  }
+
+  function updateMinConstraints() {
+    const today = todayIso();
+
+    // blocca date passate
+    dateInput.min = today;
+
+    // se la data selezionata è oggi, blocca orari passati per l'inizio
+    if (dateInput.value === today && startInput) {
+      startInput.min = nowTimeHHMM();
+    } else if (startInput) {
+      startInput.min = "";
+    }
+
+    // opzionale: evita che "fine" sia prima di "inizio"
+    if (startInput && endInput && startInput.value) {
+      endInput.min = startInput.value;
+    } else if (endInput) {
+      endInput.min = "";
+    }
+  }
 
   async function loadBusy(dateStr) {
     busyBox.textContent = "Caricamento...";
@@ -56,7 +105,7 @@
       const ul = document.createElement("ul");
       data.forEach(function (b) {
         const li = document.createElement("li");
-        li.textContent = b.start + " - " + b.end;
+        li.innerHTML = `${formatItDate(dateStr)} <b>-</b> ${b.start} - ${b.end}`;
         ul.appendChild(li);
       });
 
@@ -64,18 +113,29 @@
       busyBox.appendChild(ul);
 
     } catch (e) {
-      busyBox.textContent = "Errore di rete.";
+      busyBox.textContent = "Errore";
     }
   }
 
+  // Eventi
   dateInput.addEventListener("change", function () {
-    if (dateInput.value) loadBusy(dateInput.value);
+    if (!dateInput.value) return;
+    updateMinConstraints();
+    loadBusy(dateInput.value);
   });
 
-  const today = new Date().toISOString().slice(0, 10);
-  dateInput.value = today;
-  loadBusy(today);
+  if (startInput) {
+    startInput.addEventListener("change", function () {
+      updateMinConstraints();
+    });
+  }
+
+  const today = todayIso();
+  dateInput.value = dateInput.value || today;
+  updateMinConstraints();
+  loadBusy(dateInput.value);
 </script>
+
 
 
 {% endblock %}
