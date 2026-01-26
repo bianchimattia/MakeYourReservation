@@ -37,6 +37,11 @@ def new_booking(place_id):
     if start_at < now:
         flash("Non puoi prenotare in orari passati.")
         return redirect(url_for("bookings.new_booking", place_id=place_id))
+    
+    # verifica che start e end non siano uguali
+    if end_at == start_at:
+        flash("Gli orari inseriti non sono validi.")
+        return redirect(url_for("bookings.new_booking", place_id=place_id))
 
     # controlla conflitti
     conflict = Booking.query.filter(

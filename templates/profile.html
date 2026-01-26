@@ -52,6 +52,11 @@
         </div>
         <div class="place-info">
           <h3>{{ p.name }}</h3>
+          <form method="post"
+                    action="{{ url_for('places.delete_place', place_id=p.id) }}"
+                    onsubmit="return confirm('Eliminare questo luogo?');">
+                <button type="submit" class="btn-cancel">Elimina</button>
+          </form>
         </div>
       </div>
     {% endfor %}

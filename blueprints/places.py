@@ -2,9 +2,9 @@
 import time, ipaddress, os
 import uuid
 from flask_login import current_user, login_required
-from flask import Blueprint, current_app, redirect, render_template, request, url_for, send_from_directory
+from flask import Blueprint, flash, current_app, redirect, render_template, request, url_for, send_from_directory
 from model.connection import db
-from model.model import Place, PlaceImage, User
+from model.model import Booking, Place, PlaceImage, User
 
 from utils.roles import user_has_role
 
@@ -91,6 +91,40 @@ def create_place():
                 pass
         raise
 
+# eliminazone di un luogo
+@app.route("/delete/<int:place_id>", methods=["POST"])
+@login_required
+def delete_place(place_id):
+    place = Place.query.get_or_404(place_id)
+
+
+    # elimina le immagini dal filesystem
+    upload_dir = os.path.join(
+        current_app.instance_path,
+        "uploads", "places", str(place.id)
+    )
+    if os.path.exists(upload_dir):
+        for filename in os.listdir(upload_dir):
+            file_path = os.path.join(upload_dir, filename)
+            try:
+                os.remove(file_path)
+            except Exception as e:
+                pass
+        try:
+            os.rmdir(upload_dir)
+        except Exception as e:
+            pass
+
+    Booking.query.filter_by(place_id=place.id).delete()
+    PlaceImage.query.filter_by(place_id=place.id).delete()
+
+    # elimina il luogo dal database
+    db.session.delete(place)
+    db.session.commit()
+
+    flash("Luogo eliminato con successo.")
+    return redirect(url_for("auth.profile"))
+
 # restituisce le immagini di un luogo
 @app.route("/media/<int:place_id>/<path:filename>")
 def place_media(place_id, filename):
@@ -98,3 +132,5 @@ def place_media(place_id, filename):
     folder = os.path.join(current_app.instance_path, "uploads", "places", str(place_id))
     # ritorna il file richeiesto al browser
     return send_from_directory(folder, filename)
+
+
